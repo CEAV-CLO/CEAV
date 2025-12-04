@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Verificación de Certificados - CEAV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #111827, #020617);
+      color: #f9fafb;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: 18px;
+      padding: 20px 18px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #facc15, #854d0e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.7);
+    }
+
+    h1 {
+      font-size: 1.1rem;
+    }
+
+    .sub {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 6px 0 16px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: rgba(250, 204, 21, 0.04);
+      color: #facc15;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: #e5e7eb;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .field {
+      margin-bottom: 4px;
+    }
+
+    input {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: linear-gradient(to right, #020617, #020617);
+      color: #f9fafb;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #6b7280;
+    }
+
+    input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.3);
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    button {
+      margin-top: 4px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(to right, #facc15, #eab308);
+      color: #111827;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      box-shadow: 0 12px 30px rgba(250, 204, 21, 0.35);
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 5px 18px rgba(250, 204, 21, 0.2);
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 10px;
+      border-radius: 14px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 1), rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .status-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9ca3af;
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+    }
+
+    .estado-desconocido {
+      color: #e5e7eb;
+      border-color: rgba(107, 114, 128, 0.8);
+    }
+
+    .estado-desconocido .chip-dot {
+      background: #6b7280;
+    }
+
+    .estado-valido {
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.8);
+      background: rgba(22, 163, 74, 0.12);
+    }
+
+    .estado-valido .chip-dot {
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 1);
+    }
+
+    .estado-aplazado {
+      color: #fed7aa;
+      border-color: rgba(249, 115, 22, 0.75);
+      background: rgba(248, 153, 56, 0.12);
+    }
+
+    .estado-aplazado .chip-dot {
+      background: #fb923c;
+      box-shadow: 0 0 8px rgba(249, 115, 22, 1);
+    }
+
+    .estado-no-valido {
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.8);
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .estado-no-valido .chip-dot {
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 1);
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 6px;
+    }
+
+    .info-table td {
+      padding: 2px 0;
+      font-size: 0.8rem;
+      vertical-align: top;
+    }
+
+    .info-label {
+      color: #9ca3af;
+      width: 38%;
+      padding-right: 6px;
+    }
+
+    .info-value {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+
+    .msg-box {
+      margin-top: 6px;
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+
+    .msg-info {
+      color: #9ca3af;
+    }
+
+    .msg-error {
+      margin-top: 4px;
+      color: #fecaca;
+    }
+
+    .footer {
+      margin-top: 10px;
+      font-size: 0.7rem;
+      color: #6b7280;
+      border-top: 1px dashed rgba(55, 65, 81, 0.9);
+      padding-top: 6px;
+    }
+
+    .footer strong {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo">CEAV</div>
+      <div>
+        <h1>Verificación de certificados</h1>
+        <div class="sub">Centro de Educación Aeronáutica del Valle</div>
+      </div>
+    </div>
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Sistema oficial de verificación
+    </div>
+
+    <form id="form">
+      <div class="field">
+        <label for="code">Código</label>
+        <input id="code" placeholder="Ej: 1234" />
+        <div class="hint">Código del certificado (tal como aparece impreso o en el QR).</div>
+      </div>
+
+      <div class="field">
+        <label for="token">Token de verificación</label>
+        <input id="token" placeholder="Ej: 1234" />
+        <div class="hint">Token único asociado al certificado.</div>
+      </div>
+
+      <button type="submit">Verificar documento</button>
+    </form>
+
+    <div class="status-box" id="status" style="display:block;">
+      <div class="status-header">
+        <div class="status-title">Resultado de la verificación</div>
+        <div id="chip" class="chip estado-desconocido">
+          <span class="chip-dot"></span>
+          <span id="chip-text">Desconocido</span>
+        </div>
+      </div>
+
+      <table class="info-table">
+        <tr>
+          <td class="info-label">Código</td>
+          <td class="info-value" id="r-codigo">–</td>
+        </tr>
+        <tr>
+          <td class="info-label">Nombre</td>
+          <td class="info-value" id="r-nombre">–</td>
+        </tr>
+        <tr>
+          <td class="info-label">Documento</td>
+          <td class="info-value" id="r-doc">–</td>
+        </tr>
+        <tr>
+          <td class="info-label">Programa</td>
+          <td class="info-value" id="r-prog">–</td>
+        </tr>
+        <tr>
+          <td class="info-label">Horas certificadas</td>
+          <td class="info-value" id="r-horas">–</td>
+        </tr>
+        <tr>
+          <td class="info-label">Fecha de emisión</td>
+          <td class="info-value" id="r-fecha">–</td>
+        </tr>
+        <tr>
+          <td class="info-label">Última actualización</td>
+          <td class="info-value" id="r-ult">–</td>
+        </tr>
+        <tr id="row-obs" style="display:none;">
+          <td class="info-label">Observaciones</td>
+          <td class="info-value" id="r-obs"></td>
+        </tr>
+      </table>
+
+      <div class="msg-box">
+        <div class="msg-info" id="msg-info">
+          Información obtenida directamente de los registros internos del CEAV.
+        </div>
+        <div class="msg-error" id="msg-err" style="display:none;"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Esta verificación se basa en la base de datos oficial del CEAV. Los estados (VÁLIDO, APLAZADO o NO VÁLIDO)
+      solo pueden ser modificados por el CEAV en la base de datos interna.
+    </div>
+  </div>
+
+  <script>
+  // URL original del CSV publicado en Google Sheets
+  const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSzdr-m_7egxPe99GzhFezvs8o4UFoDZrwBDewzHt-YMiVGT7MySv081KocRZCaYH3gN0_RTXwskVbT/pub?gid=0&single=true&output=csv";
+
+  // Usamos un proxy público para evitar el bloqueo CORS del navegador
+  function getProxiedUrl() {
+    return "https://api.allorigins.win/raw?url=" + encodeURIComponent(SHEET_URL);
+  }
+
+  let certificados = [];
+  let cargado = false;
+
+  async function cargarCSV() {
+    if (cargado) return;
+
+    const resp = await fetch(getProxiedUrl());
+    if (!resp.ok) {
+      console.error("Error HTTP al leer CSV vía proxy:", resp.status, resp.statusText);
+      throw new Error("No se pudo leer la base de datos.");
+    }
+
+    const text = await resp.text();
+    if (!text.trim()) {
+      console.warn("El CSV está vacío");
+      cargado = true;
+      certificados = [];
+      return;
+    }
+
+    const lineas = text.trim().split(/\r?\n/);
+    const headers = lineas[0].split(",");
+
+    const idxCodigo = headers.indexOf("Codigo");
+    const idxToken  = headers.indexOf("Token");
+    const idxNombre = headers.indexOf("Nombre");
+    const idxDoc    = headers.indexOf("Documento");
+    const idxProg   = headers.indexOf("Programa");
+    const idxHoras  = headers.indexOf("Horas");
+    const idxFecha  = headers.indexOf("FechaEmision");
+    const idxEstado = headers.indexOf("Estado");
+    const idxUlt    = headers.indexOf("UltimaActualizacion");
+    const idxObs    = headers.indexOf("Observaciones");
+
+    certificados = lineas.slice(1).map(l => {
+      const c = l.split(",");
+      return {
+        codigo:  idxCodigo >= 0 ? (c[idxCodigo]   || "") : "",
+        token:   idxToken  >= 0 ? (c[idxToken]    || "") : "",
+        nombre:  idxNombre >= 0 ? (c[idxNombre]   || "") : "",
+        doc:     idxDoc    >= 0 ? (c[idxDoc]      || "") : "",
+        prog:    idxProg   >= 0 ? (c[idxProg]     || "") : "",
+        horas:   idxHoras  >= 0 ? (c[idxHoras]    || "") : "",
+        fecha:   idxFecha  >= 0 ? (c[idxFecha]    || "") : "",
+        estado:  idxEstado >= 0 ? (c[idxEstado]   || "") : "",
+        ult:     idxUlt    >= 0 ? (c[idxUlt]      || "") : "",
+        obs:     idxObs    >= 0 ? (c[idxObs]      || "") : "",
+      };
+    });
+
+    cargado = true;
+  }
+
+  function setEstado(estado) {
+    const chip = document.getElementById("chip");
+    const text = document.getElementById("chip-text");
+
+    chip.className = "chip estado-desconocido";
+    let e = (estado || "Desconocido").toString().toUpperCase();
+
+    if (e === "VALIDO" || e === "VÁLIDO") {
+      chip.classList.add("estado-valido");
+    } else if (e === "APLAZADO") {
+      chip.classList.add("estado-aplazado");
+    } else if (e === "NO VALIDO" || e === "NO VÁLIDO" || e === "NO ENCONTRADO") {
+      chip.classList.add("estado-no-valido");
+    } else if (e === "ERROR") {
+      chip.classList.add("estado-no-valido");
+    }
+
+    text.textContent = estado || "Desconocido";
+  }
+
+  function limpiarVista() {
+    document.getElementById("r-codigo").textContent = "–";
+    document.getElementById("r-nombre").textContent = "–";
+    document.getElementById("r-doc").textContent    = "–";
+    document.getElementById("r-prog").textContent   = "–";
+    document.getElementById("r-horas").textContent  = "–";
+    document.getElementById("r-fecha").textContent  = "–";
+    document.getElementById("r-ult").textContent    = "–";
+
+    document.getElementById("row-obs").style.display = "none";
+    document.getElementById("r-obs").textContent     = "";
+
+    const err = document.getElementById("msg-err");
+    err.style.display = "none";
+    err.textContent   = "";
+
+    document.getElementById("msg-info").textContent =
+      "Información obtenida directamente de los registros internos del CEAV.";
+
+    setEstado("Desconocido");
+  }
+
+  async function verificar(e) {
+    if (e) e.preventDefault();
+
+    const status = document.getElementById("status");
+    status.style.display = "block";
+    limpiarVista();
+
+    const code  = document.getElementById("code").value.trim();
+    const token = document.getElementById("token").value.trim();
+
+    if (!code || !token) {
+      setEstado("Desconocido");
+      const err = document.getElementById("msg-err");
+      err.style.display = "block";
+      err.textContent = "Ingresa el código y el token de verificación.";
+      return;
+    }
+
+    setEstado("Consultando…");
+    document.getElementById("msg-info").textContent =
+      "Consultando en la base de datos publicada del CEAV…";
+
+    try {
+      await cargarCSV();
+
+      const encontrado = certificados.find(c =>
+        c.codigo.toString().trim().toUpperCase() === code.toUpperCase() &&
+        c.token.toString().trim().toUpperCase()  === token.toUpperCase()
+      );
+
+      if (!encontrado) {
+        setEstado("No encontrado");
+        const err = document.getElementById("msg-err");
+        err.style.display = "block";
+        err.textContent =
+          "No se encontró ningún registro con ese código y token. Verifica los datos o contacta al CEAV.";
+        return;
+      }
+
+      setEstado(encontrado.estado || "Desconocido");
+
+      document.getElementById("r-codigo").textContent = encontrado.codigo || code;
+      document.getElementById("r-nombre").textContent = encontrado.nombre || "No registrado";
+      document.getElementById("r-doc").textContent    = encontrado.doc    || "No registrado";
+      document.getElementById("r-prog").textContent   = encontrado.prog   || "No registrado";
+      document.getElementById("r-horas").textContent  = encontrado.horas  || "–";
+      document.getElementById("r-fecha").textContent  = encontrado.fecha  || "–";
+      document.getElementById("r-ult").textContent    = encontrado.ult    || "–";
+
+      if (encontrado.obs) {
+        document.getElementById("row-obs").style.display = "block";
+        document.getElementById("r-obs").textContent = encontrado.obs;
+      }
+
+      document.getElementById("msg-info").textContent =
+        "Registro localizado. Este resultado depende directamente de la base de datos oficial de CEAV.";
+    } catch (err) {
+      console.error("Error en verificación:", err);
+      setEstado("Error");
+      const eBox = document.getElementById("msg-err");
+      eBox.style.display = "block";
+      eBox.textContent =
+        "Ocurrió un error al consultar la base de datos publicada. Intenta de nuevo más tarde.";
+      document.getElementById("msg-info").textContent =
+        "Si el problema persiste, contacta al CEAV con el código del certificado.";
+    }
+  }
+
+  function desdeQR() {
+    const params = new URLSearchParams(window.location.search);
+    const code  = params.get("code");
+    const token = params.get("token");
+    if (code)  document.getElementById("code").value  = code;
+    if (token) document.getElementById("token").value = token;
+    if (code && token) verificar();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("form");
+    if (form) form.addEventListener("submit", verificar);
+    desdeQR();
+  });
+</script>
+
+</body>
+</html>
